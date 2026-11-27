@@ -1,0 +1,17 @@
+{
+  "name": "nazimuddin-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server.mjs",
+    "build": "npx @tailwindcss/cli -i ./src/styles.css -o ./assets/styles.css --minify && npx tsc",
+    "lint": "npx tsc --noEmit",
+    "start": "node server.mjs"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.4",
+    "tailwindcss": "^4.1.4",
+    "typescript": "^5.8.3"
+  }
+}

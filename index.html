@@ -1,190 +1,761 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
   <head>
-    <title>Happy Birthday, My Queen</title>
-    <style>
-      body {
-  margin: 0;
-  background: #020202;
-  cursor: crosshair;
-}
-canvas{display:block}
-h1 {
-  position: absolute;
-  top: 20%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  color: #fff;
-  font-family: "Source Sans Pro";
-  font-size: 3em;
-  font-weight: 900;
-  -webkit-user-select: none;
-  user-select: none;
-}
-    </style>
-    <script>
-      // helper functions
-const PI2 = Math.PI * 2
-const random = (min, max) => Math.random() * (max - min + 1) + min | 0
-const timestamp = _ => new Date().getTime()
-
-// container
-class Birthday {
-  constructor() {
-    this.resize()
-
-    // create a lovely place to store the firework
-    this.fireworks = []
-    this.counter = 0
-
-  }
-  
-  resize() {
-    this.width = canvas.width = window.innerWidth
-    let center = this.width / 2 | 0
-    this.spawnA = center - center / 4 | 0
-    this.spawnB = center + center / 4 | 0
-    
-    this.height = canvas.height = window.innerHeight
-    this.spawnC = this.height * .1
-    this.spawnD = this.height * .5
-    
-  }
-  
-  onClick(evt) {
-     let x = evt.clientX || evt.touches && evt.touches[0].pageX
-     let y = evt.clientY || evt.touches && evt.touches[0].pageY
-     
-     let count = random(3,5)
-     for(let i = 0; i < count; i++) this.fireworks.push(new Firework(
-        random(this.spawnA, this.spawnB),
-        this.height,
-        x,
-        y,
-        random(0, 260),
-        random(30, 110)))
-          
-     this.counter = -1
-     
-  }
-  
-  update(delta) {
-    ctx.globalCompositeOperation = 'hard-light'
-    ctx.fillStyle = `rgba(20,20,20,${ 7 * delta })`
-    ctx.fillRect(0, 0, this.width, this.height)
-
-    ctx.globalCompositeOperation = 'lighter'
-    for (let firework of this.fireworks) firework.update(delta)
-
-    // if enough time passed... create new new firework
-    this.counter += delta * 3 // each second
-    if (this.counter >= 1) {
-      this.fireworks.push(new Firework(
-        random(this.spawnA, this.spawnB),
-        this.height,
-        random(0, this.width),
-        random(this.spawnC, this.spawnD),
-        random(0, 360),
-        random(30, 110)))
-      this.counter = 0
-    }
-
-    // remove the dead fireworks
-    if (this.fireworks.length > 1000) this.fireworks = this.fireworks.filter(firework => !firework.dead)
-
-  }
-}
-
-class Firework {
-  constructor(x, y, targetX, targetY, shade, offsprings) {
-    this.dead = false
-    this.offsprings = offsprings
-
-    this.x = x
-    this.y = y
-    this.targetX = targetX
-    this.targetY = targetY
-
-    this.shade = shade
-    this.history = []
-  }
-  update(delta) {
-    if (this.dead) return
-
-    let xDiff = this.targetX - this.x
-    let yDiff = this.targetY - this.y
-    if (Math.abs(xDiff) > 3 || Math.abs(yDiff) > 3) { // is still moving
-      this.x += xDiff * 2 * delta
-      this.y += yDiff * 2 * delta
-
-      this.history.push({
-        x: this.x,
-        y: this.y
-      })
-
-      if (this.history.length > 20) this.history.shift()
-
-    } else {
-      if (this.offsprings && !this.madeChilds) {
-        
-        let babies = this.offsprings / 2
-        for (let i = 0; i < babies; i++) {
-          let targetX = this.x + this.offsprings * Math.cos(PI2 * i / babies) | 0
-          let targetY = this.y + this.offsprings * Math.sin(PI2 * i / babies) | 0
-
-          birthday.fireworks.push(new Firework(this.x, this.y, targetX, targetY, this.shade, 0))
-
-        }
-
-      }
-      this.madeChilds = true
-      this.history.shift()
-    }
-    
-    if (this.history.length === 0) this.dead = true
-    else if (this.offsprings) { 
-        for (let i = 0; this.history.length > i; i++) {
-          let point = this.history[i]
-          ctx.beginPath()
-          ctx.fillStyle = 'hsl(' + this.shade + ',100%,' + i + '%)'
-          ctx.arc(point.x, point.y, 1, 0, PI2, false)
-          ctx.fill()
-        } 
-      } else {
-      ctx.beginPath()
-      ctx.fillStyle = 'hsl(' + this.shade + ',100%,50%)'
-      ctx.arc(this.x, this.y, 1, 0, PI2, false)
-      ctx.fill()
-    }
-
-  }
-}
-
-let canvas = document.getElementById('birthday')
-let ctx = canvas.getContext('2d')
-
-let then = timestamp()
-
-let birthday = new Birthday
-window.onresize = () => birthday.resize()
-document.onclick = evt => birthday.onClick(evt)
-document.ontouchstart = evt => birthday.onClick(evt)
-
-  ;(function loop(){
-  	requestAnimationFrame(loop)
-
-  	let now = timestamp()
-  	let delta = now - then
-
-    then = now
-    birthday.update(delta / 1000)
-  	
-
-  })()
-    </script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Md. Nazim Uddin — Developer Portfolio</title>
+    <meta
+      name="description"
+      content="Static portfolio showcasing all open-source mobile, embedded, and web engineering projects by Md. Nazim Uddin (nazimunaeem)."
+    />
+    <meta property="og:title" content="Md. Nazim Uddin — Developer Portfolio" />
+    <meta
+      property="og:description"
+      content="Explore all open-source Android, C/embedded, and PHP/web projects by Md. Nazim Uddin (@nazimunaeem)."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./assets/styles.css" />
+    <script type="module" src="./assets/app.js"></script>
   </head>
-  <body>
-    <h1>Happy Birthday, My Queen</h1>
-<canvas id="birthday"></canvas>
-    
+  <body class="bg-[#F7F8FA] text-slate-900 selection:bg-blue-600 selection:text-white">
+    <!-- Top Bar: Strictly 3 Zones -->
+    <header class="sticky top-0 z-40 border-b border-zinc-200 bg-[#F7F8FA]/95 backdrop-blur-sm">
+      <div class="mx-auto flex max-w-6xl items-center justify-between gap-8 px-6 py-4">
+        <!-- Zone 1: Brand Title (single text element) -->
+        <a
+          href="#"
+          class="font-display text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600"
+        >
+          Md. Nazim Uddin
+        </a>
+
+        <!-- Zone 2: Concise Single-Line Nav Links -->
+        <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
+          <a href="#featured" class="hover:text-slate-900 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0">Featured</a>
+          <a href="#projects" class="hover:text-slate-900 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0">Projects</a>
+          <a href="#stack" class="hover:text-slate-900 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0">Stack</a>
+          <a href="#contact" class="hover:text-slate-900 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0">Contact</a>
+        </nav>
+
+        <!-- Zone 3: 1 Primary Action + Mobile Menu Trigger -->
+        <div class="flex items-center gap-3 shrink-0">
+          <a
+            href="https://github.com/nazimunaeem"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center rounded-lg bg-slate-900 px-4 py-2 text-xs font-medium text-white hover:bg-blue-600 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+          >
+            GitHub Profile
+          </a>
+          <button
+            id="mobile-menu-btn"
+            type="button"
+            aria-label="Toggle navigation menu"
+            aria-expanded="false"
+            class="md:hidden inline-flex items-center justify-center rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-zinc-50 cursor-pointer"
+          >
+            Menu
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Nav Drawer -->
+      <nav
+        id="mobile-nav"
+        aria-label="Mobile navigation"
+        class="hidden flex-col gap-1 border-t border-zinc-200 bg-white px-6 py-3 md:hidden"
+      >
+        <a href="#featured" class="py-2 text-sm font-medium text-slate-700 hover:text-blue-600">Featured</a>
+        <a href="#projects" class="py-2 text-sm font-medium text-slate-700 hover:text-blue-600">Projects</a>
+        <a href="#stack" class="py-2 text-sm font-medium text-slate-700 hover:text-blue-600">Stack</a>
+        <a href="#contact" class="py-2 text-sm font-medium text-slate-700 hover:text-blue-600">Contact</a>
+      </nav>
+    </header>
+
+    <main>
+      <!-- Hero Split -->
+      <section class="mx-auto max-w-6xl px-6 pt-12 pb-10 lg:pt-16 lg:pb-14">
+        <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-stretch">
+          <!-- Left Typographic Column -->
+          <div class="flex flex-col justify-between lg:col-span-7">
+            <div>
+              <p class="text-sm font-medium text-slate-500">
+                Software &amp; Systems Engineer <span aria-hidden="true">·</span> @nazimunaeem
+              </p>
+              <h1
+                class="mt-4 font-display text-[clamp(2.25rem,4vw,3.5rem)] font-bold leading-[1.08] tracking-tight text-slate-900 text-balance"
+              >
+                Building local-first mobile tools, VoIP clients, and native systems.
+              </h1>
+              <p class="mt-6 max-w-xl text-base leading-relaxed text-slate-600">
+                I design and ship practical open-source software across Android, embedded C, and the
+                web—from Kotlin SIP dialers and on-device bank SMS ledgers to bare-framebuffer
+                Kindle utilities and community library platforms.
+              </p>
+
+              <div class="mt-8 flex flex-wrap items-center gap-4">
+                <a
+                  href="#projects"
+                  class="inline-flex items-center justify-center rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                >
+                  Explore All Projects
+                </a>
+                <a
+                  href="https://www.linkedin.com/in/mnazuddin/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center justify-center rounded-lg border border-zinc-200 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 hover:border-slate-400 hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"
+                >
+                  LinkedIn
+                </a>
+                <a
+                  href="https://nazim.ami.bd"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-sm font-medium text-slate-600 hover:text-blue-600 hover:underline underline-offset-4 px-2 py-2 whitespace-nowrap shrink-0"
+                >
+                  nazim.ami.bd ↗
+                </a>
+              </div>
+            </div>
+
+            <div class="mt-10 flex items-center gap-4 border-t border-zinc-200 pt-6">
+              <img
+                id="github-avatar-img"
+                src="https://avatars.githubusercontent.com/u/72651788?v=4"
+                alt="Md. Nazim Uddin GitHub avatar"
+                referrerpolicy="no-referrer"
+                data-fallback-id="avatar-fallback"
+                class="h-11 w-11 rounded-full border border-zinc-200 object-cover bg-white"
+              />
+              <div
+                id="avatar-fallback"
+                class="hidden h-11 w-11 items-center justify-center rounded-full border border-zinc-200 bg-slate-900 text-xs font-bold text-white"
+              >
+                NU
+              </div>
+              <div class="text-xs text-slate-600">
+                <p class="font-semibold text-slate-900">Md. Nazim Uddin</p>
+                <p id="sync-status-label" class="mt-0.5 text-slate-500">Snapshot verified</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Visual Showcase Column -->
+          <div class="lg:col-span-5">
+            <div class="relative h-full min-h-[280px] overflow-hidden rounded-2xl border border-zinc-200 bg-white">
+              <img
+                src="./src/assets/images/hero_engineering_desk_1795759348818.jpg"
+                alt="Minimalist developer desk with laptop, Android smartphone, and Kindle e-reader"
+                referrerpolicy="no-referrer"
+                data-fallback-id="hero-img-fallback"
+                class="h-full w-full object-cover"
+              />
+              <div
+                id="hero-img-fallback"
+                class="hidden h-full min-h-[280px] w-full flex-col items-center justify-center bg-gradient-to-br from-slate-100 to-zinc-200 p-8 text-center"
+              >
+                <p class="font-display text-xl font-bold text-slate-800">nazimunaeem</p>
+                <p class="mt-1 text-sm text-slate-500">Android · Embedded C · PHP &amp; Web</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Full-Width Metrics Strip Below Hero Split -->
+        <div class="mt-10 grid grid-cols-2 divide-y divide-zinc-200 rounded-2xl border border-zinc-200 bg-white sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+          <div class="p-6">
+            <p id="stat-repo-count" class="font-display text-3xl font-bold tracking-tight text-slate-900 tabular-nums">
+              11
+            </p>
+            <p class="mt-1 text-xs font-medium text-slate-500">Public Repositories</p>
+          </div>
+          <div class="p-6">
+            <p id="stat-original-count" class="font-display text-3xl font-bold tracking-tight text-slate-900 tabular-nums">
+              9
+            </p>
+            <p class="mt-1 text-xs font-medium text-slate-500">Original Projects</p>
+          </div>
+          <div class="p-6">
+            <p id="stat-lang-count" class="font-display text-3xl font-bold tracking-tight text-slate-900 tabular-nums">
+              5
+            </p>
+            <p class="mt-1 text-xs font-medium text-slate-500">Languages Shipped</p>
+          </div>
+          <div class="p-6">
+            <p class="font-display text-3xl font-bold tracking-tight text-slate-900 tabular-nums">
+              2020
+            </p>
+            <p class="mt-1 text-xs font-medium text-slate-500">Active on GitHub Since</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Editorial Section Divider Marquee -->
+      <div class="marquee-container overflow-hidden border-y border-zinc-200 bg-white py-3.5" aria-hidden="true">
+        <div class="marquee-track flex items-center gap-8 text-xs font-medium tracking-wide text-slate-500">
+          <span>DialDuo</span>
+          <span>·</span>
+          <span>FinMagic</span>
+          <span>·</span>
+          <span>SweepGallery</span>
+          <span>·</span>
+          <span>kindle-clock</span>
+          <span>·</span>
+          <span>FinSignal</span>
+          <span>·</span>
+          <span>bkash-sms-forwarder</span>
+          <span>·</span>
+          <span>Jagoron LMS</span>
+          <span>·</span>
+          <span>CallerNameLookUp</span>
+          <span>·</span>
+          <span>Simple-Dialer</span>
+          <span>·</span>
+          <span>DialDuo</span>
+          <span>·</span>
+          <span>FinMagic</span>
+          <span>·</span>
+          <span>SweepGallery</span>
+          <span>·</span>
+          <span>kindle-clock</span>
+          <span>·</span>
+          <span>FinSignal</span>
+          <span>·</span>
+          <span>bkash-sms-forwarder</span>
+          <span>·</span>
+          <span>Jagoron LMS</span>
+          <span>·</span>
+          <span>CallerNameLookUp</span>
+          <span>·</span>
+          <span>Simple-Dialer</span>
+          <span>·</span>
+        </div>
+      </div>
+
+      <!-- Section 1: Featured Bento Showcase -->
+      <section id="featured" class="mx-auto max-w-6xl px-6 py-16">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p class="text-xs font-semibold tracking-wide text-blue-600">01. Selected Works</p>
+            <h2 class="mt-2 font-display text-3xl font-bold tracking-tight text-slate-900">
+              Flagship Engineering Builds
+            </h2>
+          </div>
+          <p class="max-w-md text-sm text-slate-600">
+            Click any featured build to inspect architectural highlights, clone commands, and README
+            documentation.
+          </p>
+        </div>
+
+        <div class="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <!-- Wide Featured Card: DialDuo (col-span-2) -->
+          <article
+            data-featured-repo="DialDuo"
+            tabindex="0"
+            role="button"
+            aria-label="Inspect DialDuo project"
+            class="group lg:col-span-2 flex flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white transition-all duration-150 hover:border-slate-400 cursor-pointer"
+          >
+            <div class="relative aspect-[16/9] w-full overflow-hidden bg-zinc-100">
+              <img
+                src="./src/assets/images/project_dialduo_voip_1795759348499.jpg"
+                alt="DialDuo open-source SIP softphone and Android dialer showcase"
+                referrerpolicy="no-referrer"
+                data-fallback-id="fallback-dialduo"
+                class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+              />
+              <div
+                id="fallback-dialduo"
+                class="hidden h-full w-full flex-col items-center justify-center bg-slate-900 p-8 text-white"
+              >
+                <span class="font-display text-2xl font-bold">DialDuo (IPDial)</span>
+                <span class="mt-1 text-xs text-slate-300">Kotlin · SIP Softphone</span>
+              </div>
+            </div>
+            <div class="flex flex-1 flex-col justify-between p-6 sm:p-8">
+              <div>
+                <div class="flex items-center justify-between gap-4 text-xs text-slate-500">
+                  <span>Mobile &amp; VoIP <span aria-hidden="true">·</span> Kotlin</span>
+                  <span class="font-mono tabular-nums">3 stars <span aria-hidden="true">·</span> GPL-3.0</span>
+                </div>
+                <h3 class="mt-3 font-display text-2xl font-bold tracking-tight text-slate-900 group-hover:text-blue-600 transition-colors">
+                  DialDuo (IPDial)
+                </h3>
+                <p class="mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-600">
+                  A clean, modern, open-source SIP softphone and dialer client for Android written in
+                  Kotlin. Designed for clear VoIP calling workflows with active GitHub Releases.
+                </p>
+              </div>
+              <div class="mt-6 flex items-center justify-between border-t border-zinc-100 pt-4 text-xs font-medium">
+                <span class="text-slate-700 group-hover:text-blue-600 transition-colors">Inspect architecture →</span>
+                <a
+                  href="https://github.com/nazimunaeem/DialDuo"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-slate-500 hover:text-blue-600 hover:underline underline-offset-4"
+                >
+                  github.com/nazimunaeem/DialDuo ↗
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Compact Featured Card: FinMagic -->
+          <article
+            data-featured-repo="FinMagic"
+            tabindex="0"
+            role="button"
+            aria-label="Inspect FinMagic project"
+            class="group flex flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white transition-all duration-150 hover:border-slate-400 cursor-pointer"
+          >
+            <div class="relative aspect-[4/3] w-full overflow-hidden bg-zinc-100">
+              <img
+                src="./src/assets/images/project_finmagic_ledger_1795759348493.jpg"
+                alt="FinMagic local-first Android financial ledger showcase"
+                referrerpolicy="no-referrer"
+                data-fallback-id="fallback-finmagic"
+                class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+              />
+              <div
+                id="fallback-finmagic"
+                class="hidden h-full w-full flex-col items-center justify-center bg-slate-800 p-6 text-white"
+              >
+                <span class="font-display text-xl font-bold">FinMagic</span>
+                <span class="mt-1 text-xs text-slate-300">Kotlin · Local-First Ledger</span>
+              </div>
+            </div>
+            <div class="flex flex-1 flex-col justify-between p-6">
+              <div>
+                <p class="text-xs text-slate-500">
+                  Fintech Utility <span aria-hidden="true">·</span> Kotlin
+                </p>
+                <h3 class="mt-2 font-display text-xl font-bold tracking-tight text-slate-900 group-hover:text-blue-600 transition-colors">
+                  FinMagic
+                </h3>
+                <p class="mt-2 text-sm leading-relaxed text-slate-600">
+                  Parses SMS from Bangladeshi banks and wallets locally on-device to build a
+                  personal finance ledger and credit card due tracker.
+                </p>
+              </div>
+              <div class="mt-5 flex items-center justify-between border-t border-zinc-100 pt-4 text-xs font-medium">
+                <span class="text-slate-700 group-hover:text-blue-600 transition-colors">Inspect →</span>
+                <a
+                  href="https://github.com/nazimunaeem/FinMagic"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-slate-500 hover:text-blue-600 hover:underline underline-offset-4"
+                >
+                  Source ↗
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Featured Card: SweepGallery -->
+          <article
+            data-featured-repo="SweepGallery"
+            tabindex="0"
+            role="button"
+            aria-label="Inspect SweepGallery project"
+            class="group flex flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white transition-all duration-150 hover:border-slate-400 cursor-pointer"
+          >
+            <div class="relative aspect-[4/3] w-full overflow-hidden bg-zinc-100">
+              <img
+                src="./src/assets/images/project_sweepgallery_mobile_1795759349174.jpg"
+                alt="SweepGallery Jetpack Compose Android photo cleaner"
+                referrerpolicy="no-referrer"
+                data-fallback-id="fallback-sweep"
+                class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+              />
+              <div
+                id="fallback-sweep"
+                class="hidden h-full w-full flex-col items-center justify-center bg-slate-800 p-6 text-white"
+              >
+                <span class="font-display text-xl font-bold">SweepGallery</span>
+                <span class="mt-1 text-xs text-slate-300">Kotlin · Jetpack Compose</span>
+              </div>
+            </div>
+            <div class="flex flex-1 flex-col justify-between p-6">
+              <div>
+                <p class="text-xs text-slate-500">
+                  Jetpack Compose <span aria-hidden="true">·</span> Kotlin
+                </p>
+                <h3 class="mt-2 font-display text-xl font-bold tracking-tight text-slate-900 group-hover:text-blue-600 transition-colors">
+                  SweepGallery
+                </h3>
+                <p class="mt-2 text-sm leading-relaxed text-slate-600">
+                  Fast, privacy-first Android gallery cleaner using fluid swipe gestures to decide
+                  whether to keep or delete photos locally.
+                </p>
+              </div>
+              <div class="mt-5 flex items-center justify-between border-t border-zinc-100 pt-4 text-xs font-medium">
+                <span class="text-slate-700 group-hover:text-blue-600 transition-colors">Inspect →</span>
+                <a
+                  href="https://github.com/nazimunaeem/SweepGallery"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-slate-500 hover:text-blue-600 hover:underline underline-offset-4"
+                >
+                  Source ↗
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Featured Card: kindle-clock (spans 2 on desktop for balanced Bento row) -->
+          <article
+            data-featured-repo="kindle-clock"
+            tabindex="0"
+            role="button"
+            aria-label="Inspect kindle-clock project"
+            class="group lg:col-span-2 flex flex-col sm:flex-row overflow-hidden rounded-2xl border border-zinc-200 bg-white transition-all duration-150 hover:border-slate-400 cursor-pointer"
+          >
+            <div class="relative aspect-[4/3] sm:aspect-auto sm:w-1/2 overflow-hidden bg-zinc-100">
+              <img
+                src="./src/assets/images/project_kindle_clock_1795759349406.jpg"
+                alt="Kindle Clock native C framebuffer clock on e-ink display"
+                referrerpolicy="no-referrer"
+                data-fallback-id="fallback-kindle"
+                class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+              />
+              <div
+                id="fallback-kindle"
+                class="hidden h-full w-full flex-col items-center justify-center bg-slate-900 p-6 text-white"
+              >
+                <span class="font-display text-xl font-bold">Kindle Clock</span>
+                <span class="mt-1 text-xs text-slate-300">C · ARM Framebuffer</span>
+              </div>
+            </div>
+            <div class="flex flex-1 flex-col justify-between p-6 sm:p-8">
+              <div>
+                <p class="text-xs text-slate-500">
+                  Embedded Systems <span aria-hidden="true">·</span> C <span aria-hidden="true">·</span> ARM Binary
+                </p>
+                <h3 class="mt-3 font-display text-2xl font-bold tracking-tight text-slate-900 group-hover:text-blue-600 transition-colors">
+                  Kindle Clock
+                </h3>
+                <p class="mt-2.5 text-sm leading-relaxed text-slate-600">
+                  A statically linked C binary for jailbroken Kindles launched via KUAL. Writes
+                  high-contrast Noto Sans clock typography directly to the e-ink framebuffer with no
+                  JavaScript, Python, or browser runtime.
+                </p>
+              </div>
+              <div class="mt-6 flex items-center justify-between border-t border-zinc-100 pt-4 text-xs font-medium">
+                <span class="text-slate-700 group-hover:text-blue-600 transition-colors">Inspect architecture →</span>
+                <a
+                  href="https://github.com/nazimunaeem/kindle-clock"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-slate-500 hover:text-blue-600 hover:underline underline-offset-4"
+                >
+                  github.com/nazimunaeem/kindle-clock ↗
+                </a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Section 2: Complete Repository Archive -->
+      <section id="projects" class="border-t border-zinc-200 bg-white py-16">
+        <div class="mx-auto max-w-6xl px-6">
+          <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <div>
+              <p class="text-xs font-semibold tracking-wide text-blue-600">02. Complete Repository Index</p>
+              <h2 class="mt-2 font-display text-3xl font-bold tracking-tight text-slate-900">
+                All Projects by @nazimunaeem
+              </h2>
+              <p id="archive-results-count" class="mt-2 text-sm text-slate-500 tabular-nums">
+                Showing all 11 repositories
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <button
+                id="sync-github-btn"
+                type="button"
+                class="inline-flex items-center justify-center rounded-lg border border-zinc-200 bg-[#F7F8FA] px-4 py-2 text-xs font-medium text-slate-700 hover:border-slate-400 hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                Sync GitHub
+              </button>
+              <a
+                href="https://github.com/nazimunaeem?tab=repositories"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center justify-center rounded-lg bg-slate-900 px-4 py-2 text-xs font-medium text-white hover:bg-blue-600 transition-colors whitespace-nowrap shrink-0"
+              >
+                View All on GitHub ↗
+              </a>
+            </div>
+          </div>
+
+          <!-- Filter & Search Controls Toolbar -->
+          <div class="mt-8 flex flex-col gap-4 rounded-2xl border border-zinc-200 bg-[#F7F8FA] p-4">
+            <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+              <!-- Language Filter Tabs -->
+              <div
+                id="language-filter-bar"
+                class="flex flex-wrap items-center gap-1.5"
+                role="group"
+                aria-label="Filter repositories by language"
+              ></div>
+
+              <!-- Origin Segmented Filter -->
+              <div
+                class="inline-flex items-center gap-1 self-start rounded-lg bg-zinc-200/70 p-1"
+                role="group"
+                aria-label="Filter repositories by origin"
+              >
+                <button type="button" data-origin-filter="all" class="px-3 py-1.5 text-xs font-medium rounded-md">
+                  All Repos
+                </button>
+                <button type="button" data-origin-filter="original" class="px-3 py-1.5 text-xs font-medium rounded-md">
+                  Original
+                </button>
+                <button type="button" data-origin-filter="fork" class="px-3 py-1.5 text-xs font-medium rounded-md">
+                  Forks
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-12">
+              <div class="sm:col-span-8">
+                <label for="project-search-input" class="sr-only">Search projects</label>
+                <input
+                  id="project-search-input"
+                  type="search"
+                  placeholder="Search by repository name, language, or feature (e.g. SIP, bKash, Kindle, PHP)..."
+                  class="w-full rounded-lg border border-zinc-200 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none"
+                />
+              </div>
+              <div class="sm:col-span-4">
+                <label for="project-sort-select" class="sr-only">Sort repositories</label>
+                <select
+                  id="project-sort-select"
+                  class="w-full rounded-lg border border-zinc-200 bg-white px-4 py-2.5 text-sm text-slate-700 focus:border-blue-600 focus:outline-none cursor-pointer"
+                >
+                  <option value="recent">Sort: Recently Pushed</option>
+                  <option value="stars">Sort: Most Stars</option>
+                  <option value="name">Sort: Name (A–Z)</option>
+                  <option value="size">Sort: Repository Size</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dynamic Archive Grid -->
+          <div
+            id="projects-archive-grid"
+            class="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3"
+          ></div>
+        </div>
+      </section>
+
+      <!-- Section 3: Technical Stack & Domains -->
+      <section id="stack" class="mx-auto max-w-6xl px-6 py-16">
+        <div class="max-w-2xl">
+          <p class="text-xs font-semibold tracking-wide text-blue-600">03. Engineering Capabilities</p>
+          <h2 class="mt-2 font-display text-3xl font-bold tracking-tight text-slate-900">
+            Languages, Runtimes &amp; Tooling
+          </h2>
+          <p class="mt-3 text-sm leading-relaxed text-slate-600">
+            Practical tooling used across production Android utilities, low-level Linux binaries,
+            and self-hosted web systems.
+          </p>
+        </div>
+
+        <div class="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
+          <div class="rounded-2xl border border-zinc-200 bg-white p-7">
+            <h3 class="font-display text-lg font-bold text-slate-900">
+              01. Mobile &amp; Communication
+            </h3>
+            <p class="mt-2.5 text-sm leading-relaxed text-slate-600">
+              Native Android development focused on local-first privacy, VoIP signaling, and background
+              automation.
+            </p>
+            <p class="mt-5 border-t border-zinc-100 pt-4 font-mono text-xs leading-relaxed text-slate-500">
+              Kotlin · Jetpack Compose · Java · Android Studio · SIP / VoIP · Dual-SIM Telephony
+            </p>
+          </div>
+
+          <div class="rounded-2xl border border-zinc-200 bg-white p-7">
+            <h3 class="font-display text-lg font-bold text-slate-900">
+              02. Systems &amp; Embedded
+            </h3>
+            <p class="mt-2.5 text-sm leading-relaxed text-slate-600">
+              Minimal-dependency binaries and Linux administration built for constrained hardware and
+              reproducible servers.
+            </p>
+            <p class="mt-5 border-t border-zinc-100 pt-4 font-mono text-xs leading-relaxed text-slate-500">
+              C · ARM Static Binaries · Framebuffer UI · Linux · Ubuntu · Bash · Docker
+            </p>
+          </div>
+
+          <div class="rounded-2xl border border-zinc-200 bg-white p-7">
+            <h3 class="font-display text-lg font-bold text-slate-900">
+              03. Web, Data &amp; Cloud
+            </h3>
+            <p class="mt-2.5 text-sm leading-relaxed text-slate-600">
+              Full-stack web software, relational database schemas, and edge infrastructure for fast
+              community and education sites.
+            </p>
+            <p class="mt-5 border-t border-zinc-100 pt-4 font-mono text-xs leading-relaxed text-slate-500">
+              PHP · MySQL · JavaScript · HTML5 &amp; CSS3 · Python · Firebase · Cloudflare
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 4: Contact & Verified Links -->
+      <section id="contact" class="border-t border-zinc-200 bg-white py-16">
+        <div class="mx-auto max-w-6xl px-6">
+          <div class="grid grid-cols-1 gap-8 rounded-2xl border border-zinc-200 bg-[#F7F8FA] p-8 lg:grid-cols-12 lg:items-center lg:p-12">
+            <div class="lg:col-span-7">
+              <p class="text-xs font-semibold tracking-wide text-blue-600">04. Connect</p>
+              <h2 class="mt-2 font-display text-3xl font-bold tracking-tight text-slate-900 text-balance">
+                Open to collaboration on open-source mobile and systems work.
+              </h2>
+              <p class="mt-3 max-w-xl text-sm leading-relaxed text-slate-600">
+                Explore source code on GitHub, connect on LinkedIn, or visit my personal site and
+                educational technology initiatives.
+              </p>
+            </div>
+
+            <div class="flex flex-col gap-3 lg:col-span-5">
+              <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <a
+                  href="https://github.com/nazimunaeem"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="flex items-center justify-between rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm font-medium text-slate-800 hover:border-blue-600 hover:text-blue-600 transition-colors"
+                >
+                  <span>GitHub</span>
+                  <span class="font-mono text-xs text-slate-400">@nazimunaeem</span>
+                </a>
+                <a
+                  href="https://www.linkedin.com/in/mnazuddin/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="flex items-center justify-between rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm font-medium text-slate-800 hover:border-blue-600 hover:text-blue-600 transition-colors"
+                >
+                  <span>LinkedIn</span>
+                  <span class="font-mono text-xs text-slate-400">/in/mnazuddin</span>
+                </a>
+                <a
+                  href="https://nazim.ami.bd"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="flex items-center justify-between rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm font-medium text-slate-800 hover:border-blue-600 hover:text-blue-600 transition-colors"
+                >
+                  <span>Website</span>
+                  <span class="font-mono text-xs text-slate-400">nazim.ami.bd</span>
+                </a>
+                <a
+                  href="https://excellencelab.bd"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="flex items-center justify-between rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm font-medium text-slate-800 hover:border-blue-600 hover:text-blue-600 transition-colors"
+                >
+                  <span>EdTech</span>
+                  <span class="font-mono text-xs text-slate-400">excellencelab.bd</span>
+                </a>
+              </div>
+              <button
+                id="copy-handle-btn"
+                type="button"
+                class="w-full rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-medium text-white hover:bg-blue-600 transition-colors cursor-pointer"
+              >
+                Copy GitHub URL
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Quiet Footer -->
+    <footer class="border-t border-zinc-200 bg-[#F7F8FA] py-8">
+      <div class="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-6 text-xs text-slate-500 sm:flex-row sm:items-center">
+        <p>© 2026 Md. Nazim Uddin (@nazimunaeem). Built as a static GitHub Pages portfolio.</p>
+        <div class="flex items-center gap-6">
+          <a href="#featured" class="hover:text-slate-900">Featured</a>
+          <a href="#projects" class="hover:text-slate-900">Projects</a>
+          <a href="https://github.com/nazimunaeem" target="_blank" rel="noopener noreferrer" class="hover:text-slate-900">
+            GitHub
+          </a>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Project Inspection Modal -->
+    <div
+      id="project-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
+      class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
+    >
+      <div class="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-6 shadow-2xl sm:p-8">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <div id="modal-meta" class="flex flex-wrap items-center gap-2 text-xs text-slate-500 font-mono"></div>
+            <h3 id="modal-title" class="mt-2 font-display text-2xl font-bold tracking-tight text-slate-900"></h3>
+          </div>
+          <button
+            id="modal-close-btn"
+            type="button"
+            aria-label="Close project details"
+            class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-white text-sm font-medium text-slate-600 hover:bg-zinc-100 hover:text-slate-900 cursor-pointer"
+          >
+            ✕
+          </button>
+        </div>
+
+        <p id="modal-description" class="mt-4 text-sm leading-relaxed text-slate-700"></p>
+
+        <div class="mt-6">
+          <h4 class="text-xs font-semibold tracking-wide text-slate-500">Key Capabilities</h4>
+          <ul id="modal-highlights" class="mt-3 space-y-2 list-disc pl-5"></ul>
+        </div>
+
+        <div class="mt-6 rounded-xl border border-zinc-200 bg-[#F7F8FA] p-4">
+          <div class="flex items-center justify-between gap-3">
+            <span class="text-xs font-medium text-slate-500">Clone repository</span>
+            <button
+              id="modal-copy-clone"
+              type="button"
+              class="rounded-md border border-zinc-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-blue-600 hover:text-blue-600 transition-colors cursor-pointer"
+            >
+              Copy
+            </button>
+          </div>
+          <pre class="mt-2 overflow-x-auto text-xs text-slate-800"><code id="modal-clone-cmd"></code></pre>
+        </div>
+
+        <div class="mt-6 border-t border-zinc-200 pt-5">
+          <h4 class="text-xs font-semibold tracking-wide text-slate-500">README Excerpt</h4>
+          <div id="modal-readme-content" class="mt-3 space-y-2"></div>
+        </div>
+
+        <div class="mt-8 flex flex-wrap items-center justify-end gap-3 border-t border-zinc-200 pt-5">
+          <a
+            id="modal-github-link"
+            href="https://github.com/nazimunaeem"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center rounded-lg bg-blue-600 px-5 py-2.5 text-xs font-semibold text-white hover:bg-blue-700 transition-colors"
+          >
+            Open Repository on GitHub ↗
+          </a>
+        </div>
+      </div>
+    </div>
   </body>
 </html>
