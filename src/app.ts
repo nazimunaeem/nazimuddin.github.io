@@ -46,7 +46,7 @@ const SEED_REPOS: RepoItem[] = [
     name: 'DialDuo',
     displayName: 'DialDuo (IPDial)',
     description:
-      'Clean, modern open-source Android dialer and SIP softphone client engineered in Kotlin for reliable VoIP calling.',
+      'Clean, modern open-source Android dialer and SIP softphone client built in Kotlin for reliable VoIP calling.',
     highlights: [
       'Full SIP softphone registration and call session handling on Android',
       'Dual-purpose dialer pairing standard telephony workflows with VoIP',
@@ -248,10 +248,10 @@ const SEED_REPOS: RepoItem[] = [
     name: 'nazimunaeem',
     displayName: 'GitHub Profile Config',
     description:
-      'GitHub profile configuration repository presenting developer bio, featured engineering index, technology stack, and repository telemetry.',
+      'GitHub profile configuration repository presenting developer bio, featured project index, technology stack, and repository telemetry.',
     highlights: [
       'Maintains curated cross-project links and external portfolio references',
-      'Documents core languages across mobile, systems, and web engineering'
+      'Documents core languages across mobile, systems, and web development'
     ],
     language: 'Kotlin',
     category: 'Web & Config',
@@ -266,10 +266,10 @@ const SEED_REPOS: RepoItem[] = [
     size: 2018
   },
   {
-    name: 'nazimuddin.github.io',
-    displayName: 'nazimuddin.github.io',
+    name: 'nazimunaeem.github.io',
+    displayName: 'nazimunaeem.github.io',
     description:
-      'Personal GitHub Pages static web portfolio showcasing live repository archives, architecture summaries, and developer links.',
+      'Personal GitHub Pages site showcasing open-source software projects, architecture summaries, and developer links.',
     highlights: [
       'Pure static deployment compatible with GitHub Pages and Jekyll CI',
       'Live GitHub REST API synchronization with instant verified snapshot fallback'
@@ -278,7 +278,7 @@ const SEED_REPOS: RepoItem[] = [
     category: 'Web & Config',
     stargazers_count: 0,
     forks_count: 0,
-    html_url: 'https://github.com/nazimunaeem/nazimuddin.github.io',
+    html_url: 'https://github.com/nazimunaeem/nazimunaeem.github.io',
     homepage: null,
     pushed_at: '2026-06-07T01:42:16Z',
     created_at: '2022-02-21T14:46:57Z',
@@ -289,12 +289,9 @@ const SEED_REPOS: RepoItem[] = [
 ];
 
 type SortMode = 'recent' | 'stars' | 'name' | 'size';
-type OriginFilter = 'all' | 'original' | 'fork';
-
 const state = {
   repos: [...SEED_REPOS],
   selectedLanguage: 'All',
-  originFilter: 'all' as OriginFilter,
   searchQuery: '',
   sortMode: 'recent' as SortMode,
   isSyncing: false,
@@ -362,9 +359,13 @@ function mergeGitHubRepos(apiRepos: GitHubApiRepo[]): RepoItem[] {
   return merged.length > 0 ? merged : [...SEED_REPOS];
 }
 
+function getOriginalRepos(): RepoItem[] {
+  return state.repos.filter((repo) => !repo.fork);
+}
+
 function getAvailableLanguages(): string[] {
   const counts = new Map<string, number>();
-  for (const repo of state.repos) {
+  for (const repo of getOriginalRepos()) {
     counts.set(repo.language, (counts.get(repo.language) || 0) + 1);
   }
   const ordered = Array.from(counts.entries())
@@ -375,14 +376,8 @@ function getAvailableLanguages(): string[] {
 
 function getFilteredRepos(): RepoItem[] {
   const query = state.searchQuery.trim().toLowerCase();
-  const filtered = state.repos.filter((repo) => {
+  const filtered = getOriginalRepos().filter((repo) => {
     if (state.selectedLanguage !== 'All' && repo.language !== state.selectedLanguage) {
-      return false;
-    }
-    if (state.originFilter === 'original' && repo.fork) {
-      return false;
-    }
-    if (state.originFilter === 'fork' && !repo.fork) {
       return false;
     }
     if (query.length > 0) {
@@ -432,8 +427,9 @@ function renderStats(): void {
   const originalCountEl = document.getElementById('stat-original-count');
   const syncLabelEl = document.getElementById('sync-status-label');
 
-  const uniqueLangs = new Set(state.repos.map((r) => r.language));
-  const originalCount = state.repos.filter((r) => !r.fork).length;
+  const portfolioRepos = getOriginalRepos();
+  const uniqueLangs = new Set(portfolioRepos.map((r) => r.language));
+  const originalCount = portfolioRepos.length;
 
   if (repoCountEl) repoCountEl.textContent = String(state.repos.length);
   if (langCountEl) langCountEl.textContent = String(uniqueLangs.size);
@@ -446,12 +442,13 @@ function renderLanguageFilters(): void {
   if (!container) return;
   container.replaceChildren();
 
+  const portfolioRepos = getOriginalRepos();
   const languages = getAvailableLanguages();
   for (const lang of languages) {
     const count =
       lang === 'All'
-        ? state.repos.length
-        : state.repos.filter((r) => r.language === lang).length;
+        ? portfolioRepos.length
+        : portfolioRepos.filter((r) => r.language === lang).length;
 
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -470,29 +467,18 @@ function renderLanguageFilters(): void {
   }
 }
 
-function renderOriginFilters(): void {
-  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-origin-filter]');
-  buttons.forEach((btn) => {
-    const val = (btn.dataset.originFilter || 'all') as OriginFilter;
-    const isActive = state.originFilter === val;
-    btn.className = isActive
-      ? 'px-3 py-1.5 text-xs font-medium rounded-md bg-white text-slate-900 shadow-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600'
-      : 'px-3 py-1.5 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600';
-    btn.setAttribute('aria-pressed', String(isActive));
-  });
-}
-
 function renderArchiveGrid(): void {
   const grid = document.getElementById('projects-archive-grid');
   const countEl = document.getElementById('archive-results-count');
   if (!grid) return;
 
   const items = getFilteredRepos();
+  const portfolioRepoCount = getOriginalRepos().length;
   if (countEl) {
     countEl.textContent =
-      items.length === state.repos.length
-        ? `Showing all ${items.length} repositories`
-        : `Showing ${items.length} of ${state.repos.length} repositories`;
+      items.length === portfolioRepoCount
+        ? `Showing all ${items.length} original projects`
+        : `Showing ${items.length} of ${portfolioRepoCount} original projects`;
   }
 
   grid.replaceChildren();
@@ -518,12 +504,10 @@ function renderArchiveGrid(): void {
     resetBtn.textContent = 'Reset Filters';
     resetBtn.addEventListener('click', () => {
       state.selectedLanguage = 'All';
-      state.originFilter = 'all';
       state.searchQuery = '';
       const searchInput = document.getElementById('project-search-input') as HTMLInputElement | null;
       if (searchInput) searchInput.value = '';
       renderLanguageFilters();
-      renderOriginFilters();
       renderArchiveGrid();
     });
 
@@ -560,11 +544,7 @@ function renderArchiveGrid(): void {
     kicker.className = 'flex items-center justify-between gap-3 text-xs text-slate-500';
     const catSpan = createTextSpan(repo.category);
     kicker.appendChild(catSpan);
-    if (repo.fork) {
-      kicker.appendChild(createTextSpan('Forked repo', 'font-mono text-slate-400'));
-    } else {
-      kicker.appendChild(createTextSpan(formatDate(repo.pushed_at), 'font-mono tabular-nums'));
-    }
+    kicker.appendChild(createTextSpan(formatDate(repo.pushed_at), 'font-mono tabular-nums'));
 
     const titleRow = document.createElement('div');
     titleRow.className = 'mt-3 flex items-start justify-between gap-3';
@@ -760,7 +740,6 @@ function openProjectModal(repo: RepoItem): void {
   const parts = [
     repo.category,
     repo.language,
-    repo.fork ? 'Forked Repository' : 'Original Repository',
     `Updated ${formatDate(repo.pushed_at)}`,
     formatSize(repo.size)
   ];
@@ -908,15 +887,6 @@ function setupEventListeners(): void {
     renderArchiveGrid();
   });
 
-  const originButtons = document.querySelectorAll<HTMLButtonElement>('[data-origin-filter]');
-  originButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.originFilter = (btn.dataset.originFilter || 'all') as OriginFilter;
-      renderOriginFilters();
-      renderArchiveGrid();
-    });
-  });
-
   const syncBtn = document.getElementById('sync-github-btn');
   syncBtn?.addEventListener('click', () => {
     void syncFromGitHub(true);
@@ -1000,7 +970,6 @@ document.addEventListener('DOMContentLoaded', () => {
   setupEventListeners();
   renderStats();
   renderLanguageFilters();
-  renderOriginFilters();
   renderArchiveGrid();
   void syncFromGitHub(false);
 });
