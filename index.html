@@ -17,25 +17,24 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="./assets/styles.css" />
     <script type="module" src="./assets/app.js"></script>
   </head>
   <body class="bg-[#F7F8FA] text-slate-900 selection:bg-blue-600 selection:text-white">
-    <!-- Top Bar: Strictly 3 Zones -->
-    <header class="sticky top-0 z-40 border-b border-zinc-200 bg-[#F7F8FA]/95 backdrop-blur-sm">
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header id="top" class="site-header sticky top-0 z-40 border-b border-zinc-200 bg-[#F7F8FA]/95 backdrop-blur-sm">
       <div class="mx-auto flex max-w-6xl items-center justify-between gap-8 px-6 py-4">
-        <!-- Zone 1: Brand Title (single text element) -->
         <a
-          href="#"
-          class="font-display text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600"
+          href="#top"
+          class="brand-link font-display text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600"
         >
-          Md. Nazim Uddin
+          <span class="brand-mark" aria-hidden="true">N.</span>
+          <span>Md. Nazim Uddin</span>
         </a>
 
-        <!-- Zone 2: Concise Single-Line Nav Links -->
         <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
           <a href="#featured" class="hover:text-slate-900 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0">Featured</a>
           <a href="#projects" class="hover:text-slate-900 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0">Projects</a>
@@ -43,7 +42,6 @@
           <a href="#contact" class="hover:text-slate-900 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0">Contact</a>
         </nav>
 
-        <!-- Zone 3: 1 Primary Action + Mobile Menu Trigger -->
         <div class="flex items-center gap-3 shrink-0">
           <a
             href="https://github.com/nazimunaeem"
@@ -57,6 +55,7 @@
             id="mobile-menu-btn"
             type="button"
             aria-label="Toggle navigation menu"
+            aria-controls="mobile-nav"
             aria-expanded="false"
             class="md:hidden inline-flex items-center justify-center rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-zinc-50 cursor-pointer"
           >
@@ -65,10 +64,10 @@
         </div>
       </div>
 
-      <!-- Mobile Nav Drawer -->
       <nav
         id="mobile-nav"
         aria-label="Mobile navigation"
+        hidden
         class="hidden flex-col gap-1 border-t border-zinc-200 bg-white px-6 py-3 md:hidden"
       >
         <a href="#featured" class="py-2 text-sm font-medium text-slate-700 hover:text-blue-600">Featured</a>
@@ -78,28 +77,27 @@
       </nav>
     </header>
 
-    <main>
-      <!-- Hero Split -->
-      <section class="mx-auto max-w-6xl px-6 pt-12 pb-10 lg:pt-16 lg:pb-14">
+    <main id="main-content">
+      <section class="hero-section mx-auto max-w-6xl px-6 pt-12 pb-10 lg:pt-16 lg:pb-14">
         <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-stretch">
-          <!-- Left Typographic Column -->
-          <div class="flex flex-col justify-between lg:col-span-7">
+          <div class="hero-copy flex flex-col justify-between lg:col-span-7">
             <div>
-              <p class="text-sm font-medium text-slate-500">
-                Software &amp; Systems Engineer <span aria-hidden="true">·</span> @nazimunaeem
+              <p class="hero-eyebrow text-sm font-medium text-slate-500">
+                <span class="availability-dot" aria-hidden="true"></span>
+                Independent software engineer <span aria-hidden="true">/</span> @nazimunaeem
               </p>
               <h1
-                class="mt-4 font-display text-[clamp(2.25rem,4vw,3.5rem)] font-bold leading-[1.08] tracking-tight text-slate-900 text-balance"
+                class="hero-title mt-4 font-display text-[clamp(2.25rem,4vw,3.5rem)] font-bold leading-[1.08] tracking-tight text-slate-900 text-balance"
               >
-                Building local-first mobile tools, VoIP clients, and native systems.
+                I build useful software, from pocket-sized apps to
+                <em>bare-metal systems.</em>
               </h1>
-              <p class="mt-6 max-w-xl text-base leading-relaxed text-slate-600">
-                I design and ship practical open-source software across Android, embedded C, and the
-                web—from Kotlin SIP dialers and on-device bank SMS ledgers to bare-framebuffer
-                Kindle utilities and community library platforms.
+              <p class="hero-intro mt-6 max-w-xl text-base leading-relaxed text-slate-600">
+                Open-source tools shaped by real constraints: private-by-design Android apps,
+                low-level Linux utilities, and practical web platforms for communities.
               </p>
 
-              <div class="mt-8 flex flex-wrap items-center gap-4">
+              <div class="hero-actions mt-8 flex flex-wrap items-center gap-4">
                 <a
                   href="#projects"
                   class="inline-flex items-center justify-center rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
@@ -125,7 +123,7 @@
               </div>
             </div>
 
-            <div class="mt-10 flex items-center gap-4 border-t border-zinc-200 pt-6">
+            <div class="hero-signature mt-10 flex items-center gap-4 border-t border-zinc-200 pt-6">
               <img
                 id="github-avatar-img"
                 src="https://avatars.githubusercontent.com/u/72651788?v=4"
@@ -147,9 +145,8 @@
             </div>
           </div>
 
-          <!-- Right Visual Showcase Column -->
           <div class="lg:col-span-5">
-            <div class="relative h-full min-h-[280px] overflow-hidden rounded-2xl border border-zinc-200 bg-white">
+            <div class="hero-art relative h-full min-h-[280px] overflow-hidden rounded-2xl border border-zinc-200 bg-white">
               <img
                 src="./src/assets/images/hero_engineering_desk_1795759348818.jpg"
                 alt="Minimalist developer desk with laptop, Android smartphone, and Kindle e-reader"
@@ -164,12 +161,15 @@
                 <p class="font-display text-xl font-bold text-slate-800">nazimunaeem</p>
                 <p class="mt-1 text-sm text-slate-500">Android · Embedded C · PHP &amp; Web</p>
               </div>
+              <div class="hero-art-label" aria-hidden="true">
+                <span>WORKING NOTES</span>
+                <span>EST. 2020&nbsp; / &nbsp;DHAKA, BD</span>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- Full-Width Metrics Strip Below Hero Split -->
-        <div class="mt-10 grid grid-cols-2 divide-y divide-zinc-200 rounded-2xl border border-zinc-200 bg-white sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+        <div class="hero-stats mt-10 grid grid-cols-2 divide-y divide-zinc-200 rounded-2xl border border-zinc-200 bg-white sm:grid-cols-4 sm:divide-x sm:divide-y-0">
           <div class="p-6">
             <p id="stat-repo-count" class="font-display text-3xl font-bold tracking-tight text-slate-900 tabular-nums">
               11
@@ -197,7 +197,6 @@
         </div>
       </section>
 
-      <!-- Editorial Section Divider Marquee -->
       <div class="marquee-container overflow-hidden border-y border-zinc-200 bg-white py-3.5" aria-hidden="true">
         <div class="marquee-track flex items-center gap-8 text-xs font-medium tracking-wide text-slate-500">
           <span>DialDuo</span>

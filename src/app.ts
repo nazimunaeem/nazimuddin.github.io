@@ -974,10 +974,12 @@ function setupEventListeners(): void {
     if (isHidden) {
       mobileNav?.classList.remove('hidden');
       mobileNav?.classList.add('flex');
+      if (mobileNav) mobileNav.hidden = false;
       mobileMenuBtn.setAttribute('aria-expanded', 'true');
     } else {
       mobileNav?.classList.add('hidden');
       mobileNav?.classList.remove('flex');
+      if (mobileNav) mobileNav.hidden = true;
       mobileMenuBtn.setAttribute('aria-expanded', 'false');
     }
   });
@@ -986,6 +988,7 @@ function setupEventListeners(): void {
     link.addEventListener('click', () => {
       mobileNav.classList.add('hidden');
       mobileNav.classList.remove('flex');
+      mobileNav.hidden = true;
       mobileMenuBtn?.setAttribute('aria-expanded', 'false');
     });
   });
